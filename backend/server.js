@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const fs = require("fs");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
@@ -26,14 +27,23 @@ app.use("/api/posts", require("./routes/postRoutes"));
 app.use("/api/comments", require("./routes/commentRoutes"));
 app.use("/api/uploads", require("./routes/uploadRoutes"));
 
-// Service Health Greeting route
-app.get("/", (req, res) => {
+// Health check route
+app.get("/api/health", (req, res) => {
   res.json({
     success: true,
-    message: "Welcome to the Novora Blog Platform REST API service!",
-    version: "1.0.0",
+    message: "Novora API is healthy",
   });
 });
+
+// Serve frontend build (single service deployment)
+const frontendDistPath = path.join(__dirname, "..", "frontend", "dist");
+if (fs.existsSync(frontendDistPath)) {
+  app.use(express.static(frontendDistPath));
+
+  app.get("*", (req, res) => {
+    res.sendFile(path.join(frontendDistPath, "index.html"));
+  });
+}
 
 // Centralized Error Catch-all Middleware
 app.use(errorHandler);

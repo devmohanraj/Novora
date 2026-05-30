@@ -26,6 +26,11 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
+  if (file.mimetype === "image/svg+xml") {
+    cb(new Error("SVG uploads are not allowed"));
+    return;
+  }
+
   if (file.mimetype && file.mimetype.startsWith("image/")) {
     cb(null, true);
     return;
